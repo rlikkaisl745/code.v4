@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JS Projects</title>
+<style>
+body{font-family:Arial;margin:0;background:#111;color:#fff;text-align:center}
+nav{background:#222;padding:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+nav button{padding:8px 12px;border:none;border-radius:6px;cursor:pointer}
+section{display:none;padding:20px}
+section.active{display:block}
+input,button{margin:5px;padding:6px}
+img{margin-top:10px}
+</style>
+</head>
+<body>
+
+<h1>JavaScript Projects</h1>
+
+<nav id="nav"></nav>
+<div id="content"></div>
+
+<script>
+const projects = [
+{
+name:"Counter",
+html:`<h2 id='count'>0</h2>
+<button onclick='change(-1)'>-</button>
+<button onclick='change(1)'>+</button>`,
+js:()=>{
+let c=0;
+window.change=n=>count.textContent=c+=n;
+}
+},
+{
+name:"Guess Game",
+html:`<input id='guess' placeholder='1-10'>
+<button onclick='check()'>Guess</button>
+<p id='msg'></p>`,
+js:()=>{
+const num=Math.floor(Math.random()*10)+1;
+window.check=()=>{
+msg.textContent=Number(guess.value)===num?'Correct!':'Try again';
+};
+}
+},
+{
+name:"Temp Converter",
+html:`<input id='temp' placeholder='Celsius'>
+<button onclick='convert()'>To °F</button>
+<p id='out'></p>`,
+js:()=>{
+window.convert=()=>out.textContent=(temp.value*9/5+32).toFixed(1)+' °F';
+}
+},
+{
+name:"Dice Roller",
+html:`<button onclick='roll()'>Roll</button><h2 id='d'></h2>`,
+js:()=>{window.roll=()=>d.textContent=Math.floor(Math.random()*6)+1;}
+},
+{
+name:"Password Generator",
+html:`<button onclick='gen()'>Generate</button><p id='p'></p>`,
+js:()=>{
+window.gen=()=>{
+const chars='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+p.textContent=Array.from({length:10},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
+};
+}
+},
+{
+name:"Digital Clock",
+html:`<h2 id='clock'></h2>`,
+js:()=>{setInterval(()=>clock.textContent=new Date().toLocaleTimeString(),1000);}
+},
+{
+name:"Stopwatch",
+html:`<h2 id='time'>0</h2>
+<button onclick='start()'>Start</button>
+<button onclick='stop()'>Stop</button>
+<button onclick='reset()'>Reset</button>`,
+js:()=>{
+let t=0,id;
+window.start=()=>{if(!id)id=setInterval(()=>time.textContent=++t,1000)};
+window.stop=()=>{clearInterval(id);id=null};
+window.reset=()=>{t=0;time.textContent=0};
+}
+},
+{
+name:"Calculator",
+html:`<input id='a' type='number'><input id='b' type='number'>
+<button onclick="calc('+')">+</button>
+<button onclick="calc('-')">-</button>
+<button onclick="calc('*')">*</button>
+<button onclick="calc('/')">/</button>
+<p id='res'></p>`,
+js:()=>{window.calc=op=>res.textContent=eval(Number(a.value)+op+Number(b.value));}
+},
+{
+name:"Rock Paper Scissors",
+html:`<button onclick="play('rock')">Rock</button>
+<button onclick="play('paper')">Paper</button>
+<button onclick="play('scissors')">Scissors</button>
+<p id='r'></p>`,
+js:()=>{
+window.play=u=>{
+const arr=['rock','paper','scissors'];
+const c=arr[Math.floor(Math.random()*3)];
+r.textContent=u===c?'Draw':
+(u==='rock'&&c==='scissors')||(u==='paper'&&c==='rock')||(u==='scissors'&&c==='paper')?'You win':'You lose';
+};
+}
+},
+{
+name:"Image Slider",
+html:`<img id='img' width='200'><br><button onclick='next()'>Next</button>`,
+js:()=>{
+const pics=['https://picsum.photos/200?1','https://picsum.photos/200?2','https://picsum.photos/200?3'];
+let i=0; img.src=pics[0];
+window.next=()=>{i=(i+1)%pics.length;img.src=pics[i];};
+}
+},
+{
+name:"Weather",
+html:`<input id='city' placeholder='City'>
+<button onclick='getWeather()'>Get Weather</button>
+<p id='w'></p>`,
+js:()=>{
+window.getWeather=async()=>{
+const res=await fetch(`https://wttr.in/${city.value}?format=3`);
+w.textContent=await res.text();
+};
+}
+}
+];
+
+const nav=document.getElementById('nav');
+const content=document.getElementById('content');
+
+projects.forEach((p,i)=>{
+const btn=document.createElement('button');
+btn.textContent=p.name;
+btn.onclick=()=>show(i);
+nav.appendChild(btn);
+
+const sec=document.createElement('section');
+sec.innerHTML=p.html;
+content.appendChild(sec);
+});
+
+function show(i){
+[...content.children].forEach(s=>s.classList.remove('active'));
+const sec=content.children[i];
+sec.classList.add('active');
+projects[i].js();
+}
+
+show(0);
+</script>
+
+</body>
+</html>
